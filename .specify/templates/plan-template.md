@@ -17,21 +17,29 @@
   the iteration process.
 -->
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [single/web/mobile - determines source structure]  
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3.12+  
+**Primary Dependencies**: FastAPI, SQLAlchemy, pytest, pytest-mock  
+**Storage**: SQLite (via SQLAlchemy ORM)  
+**Testing**: pytest + pytest-mock (TDD mandatory)  
+**Target Platform**: Linux server (Docker containerized)
+**Project Type**: Single project with Clean Architecture layers  
+**Performance Goals**: Domain-specific (e.g., <200ms p95 for charge status operations)  
+**Constraints**: Clean Architecture compliance, TDD workflow, Docker deployment  
+**Scale/Scope**: Production Charge Management domain with event-driven architecture
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- [ ] Domain-Driven Design: Feature starts with domain modeling, bounded contexts defined
+- [ ] Test-First: TDD approach planned, unit tests for domain logic identified (pytest + pytest-mock)
+- [ ] Explicit Architecture: Clean Architecture layers (Domain, Application, Infrastructure) planned
+- [ ] Integration Testing: Integration test points identified for new bounded context interactions
+- [ ] Observability: Structured logging and domain event logging planned
+- [ ] Technology Stack: Python 3.12+, FastAPI, SQLAlchemy/SQLite, Docker compliance verified
+- [ ] Domain Model: Produktionscharge aggregate with status transitions (freigegeben, geprüft, gesperrt, abgeschlossen)
+- [ ] Event System: Domain events (ProduktionschargeFreigegeben, QualitätsprüfungDurchgeführt, etc.) defined
+- [ ] Read Models: ChargeStatusDashboard, Qualitätsbericht read models planned
 
 ## Project Structure
 
@@ -56,17 +64,39 @@ specs/[###-feature]/
 -->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
+# Clean Architecture with Python/FastAPI (DEFAULT)
 src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+├── domain/
+│   ├── entities/
+│   │   └── produktionscharge.py
+│   ├── value_objects/
+│   ├── services/
+│   └── events/
+│       └── produktionscharge_events.py
+├── application/
+│   ├── use_cases/
+│   ├── interfaces/
+│   │   └── repositories.py
+│   └── services/
+├── infrastructure/
+│   ├── repositories/
+│   │   └── sqlalchemy/
+│   ├── api/
+│   │   └── fastapi/
+│   └── events/
+└── presentation/
+    └── read_models/
+        ├── charge_status_dashboard.py
+        └── qualitaetsbericht.py
 
 tests/
-├── contract/
+├── unit/
+│   ├── domain/
+│   └── application/
 ├── integration/
-└── unit/
+│   └── infrastructure/
+└── contract/
+    └── api/
 
 # [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
 backend/

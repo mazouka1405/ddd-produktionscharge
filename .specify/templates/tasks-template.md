@@ -49,7 +49,7 @@ description: "Task list template for feature implementation"
 **Purpose**: Project initialization and basic structure
 
 - [ ] T001 Create project structure per implementation plan
-- [ ] T002 Initialize [language] project with [framework] dependencies
+- [ ] T002 Initialize Python 3.12+ project with FastAPI, SQLAlchemy, pytest dependencies
 - [ ] T003 [P] Configure linting and formatting tools
 
 ---
@@ -62,12 +62,14 @@ description: "Task list template for feature implementation"
 
 Examples of foundational tasks (adjust based on your project):
 
-- [ ] T004 Setup database schema and migrations framework
+- [ ] T004 Setup SQLAlchemy SQLite database schema and migrations framework
 - [ ] T005 [P] Implement authentication/authorization framework
-- [ ] T006 [P] Setup API routing and middleware structure
-- [ ] T007 Create base models/entities that all stories depend on
-- [ ] T008 Configure error handling and logging infrastructure
+- [ ] T006 [P] Setup FastAPI routing and middleware structure
+- [ ] T007 Create base Produktionscharge domain entity and ChargeStatus value object
+- [ ] T008 Configure error handling and structured logging infrastructure
 - [ ] T009 Setup environment configuration management
+- [ ] T010 Define bounded context boundaries and interfaces
+- [ ] T011 Setup dependency injection container for clean architecture
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -88,9 +90,12 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Create [Entity1] model in src/models/[entity1].py
-- [ ] T013 [P] [US1] Create [Entity2] model in src/models/[entity2].py
-- [ ] T014 [US1] Implement [Service] in src/services/[service].py (depends on T012, T013)
+- [ ] T012 [P] [US1] Create Produktionscharge entity in src/domain/entities/produktionscharge.py
+- [ ] T013 [P] [US1] Create ChargeStatus value object in src/domain/value_objects/charge_status.py
+- [ ] T014 [P] [US1] Create domain events in src/domain/events/produktionscharge_events.py
+- [ ] T015 [US1] Implement domain service [Service] in src/domain/services/[service].py (depends on T012, T013, T014)
+- [ ] T016 [US1] Implement application use case [UseCase] in src/application/usecases/[usecase].py
+- [ ] T017 [US1] Implement repository interface in src/application/interfaces/repositories.py
 - [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
 - [ ] T016 [US1] Add validation and error handling
 - [ ] T017 [US1] Add logging for user story 1 operations

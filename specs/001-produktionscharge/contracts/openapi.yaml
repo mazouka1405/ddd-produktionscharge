@@ -1,0 +1,495 @@
+openapi: 3.0.0
+info:
+  title: Produktionscharge API
+  description: Production batch management API with status workflow
+  version: 1.0.0
+  contact:
+    name: Production Management Team
+servers:
+  - url: http://localhost:8000
+    description: Development server
+  - url: https://api.production.company.com
+    description: Production server
+
+paths:
+  /api/v1/production-batches:
+    get:
+      summary: Get production batches
+      description: Retrieve production batches with optional filtering
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [freigegeben, geprüft, gesperrt, abgeschlossen]
+          description: Filter by status
+        - name: created_after
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Filter batches created after this date
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+          description: Maximum number of results
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: Number of results to skip
+      responses:
+        '200':
+          description: List of production batches
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Produktionscharge'
+                  total:
+                    type: integer
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+
+    post:
+      summary: Create production batch
+      description: Create a new production batch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProduktionschargeRequest'
+      responses:
+        '201':
+          description: Production batch created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produktionscharge'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Charge number already exists
+
+  /api/v1/production-batches/{charge_id}:
+    get:
+      summary: Get production batch by ID
+      parameters:
+        - name: charge_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Production batch details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produktionscharge'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/production-batches/{charge_id}/release:
+    post:
+      summary: Release production batch
+      description: Release a production batch for production
+      parameters:
+        - name: charge_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                released_by:
+                  type: string
+                  description: User releasing the batch
+              required:
+                - released_by
+      responses:
+        '200':
+          description: Production batch released successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produktionscharge'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Batch cannot be released in current status
+
+  /api/v1/production-batches/{charge_id}/quality-inspection:
+    post:
+      summary: Perform quality inspection
+      description: Record quality inspection results for a production batch
+      parameters:
+        - name: charge_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QualityInspectionRequest'
+      responses:
+        '200':
+          description: Quality inspection recorded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produktionscharge'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/production-batches/{charge_id}/lock:
+    post:
+      summary: Lock production batch
+      description: Manually lock a production batch
+      parameters:
+        - name: charge_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LockRequest'
+      responses:
+        '200':
+          description: Production batch locked successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produktionscharge'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/production-batches/{charge_id}/complete:
+    post:
+      summary: Complete production batch
+      description: Complete a production batch lifecycle
+      parameters:
+        - name: charge_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                completed_by:
+                  type: string
+                  description: User completing the batch
+              required:
+                - completed_by
+      responses:
+        '200':
+          description: Production batch completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produktionscharge'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Batch cannot be completed in current status
+
+  /api/v1/dashboard/charge-status:
+    get:
+      summary: Get charge status dashboard
+      description: Retrieve dashboard view of production batch statuses
+      parameters:
+        - name: status_filter
+          in: query
+          schema:
+            type: string
+            enum: [freigegeben, geprüft, gesperrt, abgeschlossen]
+          description: Filter by status
+      responses:
+        '200':
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  summary:
+                    type: object
+                    properties:
+                      total_batches:
+                        type: integer
+                      by_status:
+                        type: object
+                        additionalProperties:
+                          type: integer
+                  batches:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ChargeStatusDashboard'
+
+  /api/v1/reports/quality:
+    get:
+      summary: Get quality report
+      description: Retrieve quality inspection reports
+      parameters:
+        - name: charge_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+          description: Filter by specific charge
+        - name: date_from
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Filter by inspection date from
+        - name: date_to
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Filter by inspection date to
+      responses:
+        '200':
+          description: Quality report data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Qualitätsbericht'
+
+components:
+  schemas:
+    Produktionscharge:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        charge_number:
+          type: string
+          example: "PRD-2026-00001"
+        status:
+          $ref: '#/components/schemas/ChargeStatus'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        created_by:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+        quality_inspections:
+          type: array
+          items:
+            $ref: '#/components/schemas/QualityInspection'
+
+    CreateProduktionschargeRequest:
+      type: object
+      required:
+        - charge_number
+        - created_by
+      properties:
+        charge_number:
+          type: string
+          pattern: "^PRD-\\d{4}-\\d{5}$"
+          example: "PRD-2026-00001"
+        created_by:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+
+    ChargeStatus:
+      type: string
+      enum:
+        - freigegeben
+        - geprüft
+        - gesperrt
+        - abgeschlossen
+
+    QualityInspection:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        inspection_date:
+          type: string
+          format: date-time
+        inspector:
+          type: string
+        result:
+          $ref: '#/components/schemas/QualityInspectionResult'
+        findings:
+          type: string
+        measurements:
+          type: object
+          additionalProperties: true
+
+    QualityInspectionRequest:
+      type: object
+      required:
+        - inspector
+        - result
+      properties:
+        inspector:
+          type: string
+        result:
+          $ref: '#/components/schemas/QualityInspectionResult'
+        findings:
+          type: string
+        measurements:
+          type: object
+          additionalProperties: true
+
+    QualityInspectionResult:
+      type: string
+      enum:
+        - pass
+        - fail
+        - pending
+
+    LockRequest:
+      type: object
+      required:
+        - reason
+        - locked_by
+      properties:
+        reason:
+          type: string
+          description: Reason for locking the batch
+        locked_by:
+          type: string
+          description: User locking the batch
+
+    ChargeStatusDashboard:
+      type: object
+      properties:
+        charge_id:
+          type: string
+          format: uuid
+        charge_number:
+          type: string
+        status:
+          $ref: '#/components/schemas/ChargeStatus'
+        created_at:
+          type: string
+          format: date-time
+        created_by:
+          type: string
+        last_status_change:
+          type: string
+          format: date-time
+        quality_status:
+          type: string
+          nullable: true
+        active_locks:
+          type: integer
+          default: 0
+
+    Qualitätsbericht:
+      type: object
+      properties:
+        charge_id:
+          type: string
+          format: uuid
+        charge_number:
+          type: string
+        inspection_count:
+          type: integer
+        pass_rate:
+          type: number
+          format: float
+        latest_inspection_date:
+          type: string
+          format: date-time
+        quality_trend:
+          type: string
+          enum:
+            - improving
+            - stable
+            - declining
+        critical_findings:
+          type: array
+          items:
+            type: string
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+security:
+  - BearerAuth: []
+
+securitySchemes:
+  BearerAuth:
+    type: http
+    scheme: bearer
+    bearerFormat: JWT

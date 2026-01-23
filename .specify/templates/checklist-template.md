@@ -20,17 +20,45 @@
   ============================================================================
 -->
 
-## [Category 1]
+## Domain Model Compliance
 
-- [ ] CHK001 First checklist item with clear action
-- [ ] CHK002 Second checklist item
-- [ ] CHK003 Third checklist item
+- [ ] CHK001 Production Charge Management bounded context boundaries are clearly defined
+- [ ] CHK002 Produktionscharge domain entity encapsulates business logic
+- [ ] CHK003 ChargeStatus value object is immutable with status invariants (freigegeben, geprüft, gesperrt, abgeschlossen)
+- [ ] CHK004 Domain services handle status transition business rules
+- [ ] CHK005 Produktionscharge aggregate protects status invariants and defines consistency boundaries
+- [ ] CHK006 Domain events properly defined (ProduktionschargeFreigegeben, QualitätsprüfungDurchgeführt, etc.)
 
-## [Category 2]
+## Technology Stack Compliance
 
-- [ ] CHK004 Another category item
-- [ ] CHK005 Item with specific criteria
-- [ ] CHK006 Final item in this category
+- [ ] CHK006 Python 3.12+ version compliance verified
+- [ ] CHK007 FastAPI framework properly configured for API layer
+- [ ] CHK008 SQLAlchemy with SQLite properly configured for persistence
+- [ ] CHK009 Docker containerization properly configured
+- [ ] CHK010 pytest + pytest-mock testing framework properly configured
+
+## Architecture Layer Compliance
+
+- [ ] CHK011 Domain layer has no FastAPI/SQLAlchemy infrastructure dependencies
+- [ ] CHK012 Application layer orchestrates domain objects via use cases
+- [ ] CHK013 Infrastructure layer implements repository interfaces with SQLAlchemy
+- [ ] CHK014 Dependencies point inward (Clean Architecture)
+- [ ] CHK015 No circular dependencies between layers
+
+## Testing Compliance
+
+- [ ] CHK011 Unit tests written for domain logic using pytest + pytest-mock (TDD approach)
+- [ ] CHK012 Integration tests cover use case flows with SQLAlchemy test database
+- [ ] CHK013 Produktionscharge entity testable without FastAPI/SQLAlchemy infrastructure
+- [ ] CHK014 Tests fail before implementation (Red-Green-Refactor cycle enforced)
+- [ ] CHK015 Read models (ChargeStatusDashboard, Qualitätsbericht) have dedicated tests
+
+## Observability Compliance
+
+- [ ] CHK015 Structured logging implemented
+- [ ] CHK016 Domain events are logged
+- [ ] CHK017 Cross-cutting concerns handled via middleware
+- [ ] CHK018 Performance monitoring for critical operations
 
 ## Notes
 

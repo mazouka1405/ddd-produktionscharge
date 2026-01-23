@@ -95,6 +95,16 @@
 - **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
 - **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
 
+### Domain Model *(mandatory for DDD projects)*
+
+- **Bounded Context**: Production Charge Management
+- **Domain Entities**: Produktionscharge (aggregate root)
+- **Value Objects**: ChargeStatus (enum: freigegeben, geprüft, gesperrt, abgeschlossen)
+- **Domain Services**: ChargeStatusTransitionService, QualityInspectionService
+- **Aggregates**: Produktionscharge aggregate with status invariants
+- **Domain Events**: ProduktionschargeFreigegeben, QualitätsprüfungDurchgeführt, ProduktionschargeGesperrt, ProduktionschargeAbgeschlossen
+- **Read Models**: ChargeStatusDashboard, Qualitätsbericht
+
 ### Key Entities *(include if feature involves data)*
 
 - **[Entity 1]**: [What it represents, key attributes without implementation]
