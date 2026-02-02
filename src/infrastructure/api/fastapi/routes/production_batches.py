@@ -2,6 +2,9 @@ from fastapi import APIRouter, HTTPException, status, Query
 from pydantic import BaseModel
 from typing import Dict, Any, List
 
+from fastapi import APIRouter, HTTPException, status, Query
+from pydantic import BaseModel
+
 from src.application.use_cases.create_production_batch import CreateProductionBatch
 from src.application.use_cases.release_production_batch import ReleaseProductionBatch
 from src.infrastructure.database.database import get_db
@@ -13,10 +16,11 @@ from src.presentation.read_models.production_trends_analytics import (
     ProductionTrendsAnalytics,
 )
 from src.presentation.read_models.real_time_monitoring import RealTimeMonitoring
+from src.application.interfaces.repositories import EventPublisher
 
 
-router = APIRouter(prefix="/api/v1/production-batches")
-analytics_router = APIRouter(prefix="/api/v1/analytics")
+router = APIRouter(prefix="/production-batches")
+analytics_router = APIRouter(prefix="/analytics")
 
 
 class ProductionBatchCreateRequest(BaseModel):
@@ -135,6 +139,42 @@ async def release_production_batch(
 
 
 @router.get(
+    "/",
+    response_model=List[ProductionBatchResponse],
+    responses={500: {"model": ErrorResponse}},
+)
+async def list_production_batches():
+    """List all production batches"""
+    try:
+        db = next(get_db())
+        repository = SQLAlchemyProduktionschargeRepository(db)
+
+        batches = repository.find_all()
+
+        # Convert to response format
+        return [
+            ProductionBatchResponse(
+                id=batch.id,
+                charge_number=str(batch.charge_number),
+                status=batch.status.value,
+                product_name=batch.product_name,
+                quantity=batch.quantity,
+                production_line=batch.production_line,
+                created_at=batch.created_at.isoformat(),
+                updated_at=batch.updated_at.isoformat(),
+                released_at=getattr(batch, "released_at", None),
+                released_by=getattr(batch, "released_by", None),
+            )
+            for batch in batches
+        ]
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Internal server error",
+        )
+
+
+@router.get(
     "/{charge_id}",
     response_model=ProductionBatchResponse,
     responses={404: {"model": ErrorResponse}},
@@ -162,8 +202,8 @@ async def get_production_batch(charge_id: str):
             production_line=batch.production_line,
             created_at=batch.created_at.isoformat(),
             updated_at=batch.updated_at.isoformat(),
-            released_at=batch.released_at.isoformat() if batch.released_at else None,
-            released_by=batch.released_by,
+            released_at=getattr(batch, "released_at", None),
+            released_by=getattr(batch, "released_by", None),
         )
 
     except HTTPException:

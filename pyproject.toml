@@ -19,6 +19,7 @@ alembic = "^1.12.1"
 pydantic = "^2.5.0"
 python-multipart = "^0.0.6"
 httpx = "^0.25.2"
+aiofiles = "^23.0.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^7.4.3"

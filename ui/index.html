@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produktionscharge Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 300;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #555;
+        }
+
+        input, select, textarea {
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+
+        .charges-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .charges-table th,
+        .charges-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .charges-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #667eea;
+            position: sticky;
+            top: 0;
+        }
+
+        .charges-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-freigegeben {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-geprüft {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-gesperrt {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-abgeschlossen {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .action-buttons button {
+            margin: 0;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charges-table {
+                font-size: 0.875rem;
+            }
+
+            .charges-table th,
+            .charges-table td {
+                padding: 0.5rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏭 Produktionscharge Management</h1>
+        </header>
+
+        <div id="messages"></div>
+
+        <!-- Statistics Dashboard -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="total-charges">0</div>
+                <div class="stat-label">Gesamt Chargen</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="freigegeben-charges">0</div>
+                <div class="stat-label">Freigegeben</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="geprüft-charges">0</div>
+                <div class="stat-label">Geprüft</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="gesperrt-charges">0</div>
+                <div class="stat-label">Gesperrt</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="abgeschlossen-charges">0</div>
+                <div class="stat-label">Abgeschlossen</div>
+            </div>
+        </div>
+
+        <!-- Create New Charge Form -->
+        <div class="card">
+            <h2>📝 Neue Produktionscharge erstellen</h2>
+            <form id="create-charge-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="charge-number">Charge-Nummer:</label>
+                        <input type="text" id="charge-number" name="charge_number" required 
+                               placeholder="z.B. PRD-2026-00001" pattern="^PRD-\d{4}-\d{5}$">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-name">Produktname:</label>
+                        <input type="text" id="product-name" name="product_name" required 
+                               placeholder="z.B. PremiumProdukt">
+                    </div>
+                    <div class="form-group">
+                        <label for="quantity">Menge:</label>
+                        <input type="number" id="quantity" name="quantity" required 
+                               min="1" placeholder="z.B. 1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="production-line">Produktionslinie:</label>
+                        <input type="text" id="production-line" name="production_line" required 
+                               placeholder="z.B. Linie A">
+                    </div>
+                </div>
+                <button type="submit" class="btn-success">
+                    <span id="create-loading" class="loading" style="display: none;"></span>
+                    Charge erstellen
+                </button>
+            </form>
+        </div>
+
+        <!-- Active Charges List -->
+        <div class="card">
+            <h2>📋 Aktive Produktionschargen</h2>
+            <button onclick="refreshCharges()" class="btn-secondary">
+                <span id="refresh-loading" class="loading" style="display: none;"></span>
+                🔄 Aktualisieren
+            </button>
+            
+            <div style="margin-top: 1rem; overflow-x: auto;">
+                <table class="charges-table">
+                    <thead>
+                        <tr>
+                            <th>Charge-Nummer</th>
+                            <th>Produktname</th>
+                            <th>Menge</th>
+                            <th>Produktionslinie</th>
+                            <th>Status</th>
+                            <th>Erstellt am</th>
+                            <th>Aktionen</th>
+                        </tr>
+                    </thead>
+                    <tbody id="charges-table-body">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 2rem;">
+                                Lade Chargen...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Release Modal -->
+    <div id="release-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>🔓 Charge freigeben</h2>
+            <form id="release-form">
+                <input type="hidden" id="release-charge-id">
+                <div class="form-group">
+                    <label for="released-by">Freigegeben von:</label>
+                    <input type="text" id="released-by" required placeholder="Ihr Name">
+                </div>
+                <button type="submit" class="btn-success">Freigeben</button>
+                <button type="button" class="btn-secondary" onclick="closeModal('release-modal')">Abbrechen</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lock Modal -->
+    <div id="lock-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>🔒 Charge sperren</h2>
+            <form id="lock-form">
+                <input type="hidden" id="lock-charge-id">
+                <div class="form-group">
+                    <label for="locked-by">Gesperrt von:</label>
+                    <input type="text" id="locked-by" required placeholder="Ihr Name">
+                </div>
+                <div class="form-group">
+                    <label for="lock-reason">Grund:</label>
+                    <textarea id="lock-reason" required placeholder="Grund für die Sperrung" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn-warning">Sperren</button>
+                <button type="button" class="btn-secondary" onclick="closeModal('lock-modal')">Abbrechen</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Complete Modal -->
+    <div id="complete-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>✅ Charge abschließen</h2>
+            <form id="complete-form">
+                <input type="hidden" id="complete-charge-id">
+                <div class="form-group">
+                    <label for="completed-by">Abgeschlossen von:</label>
+                    <input type="text" id="completed-by" required placeholder="Ihr Name">
+                </div>
+                <div class="form-group">
+                    <label for="completion-notes">Notizen:</label>
+                    <textarea id="completion-notes" required placeholder="Abschlussnotizen" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="archive-location">Archivort (optional):</label>
+                    <input type="text" id="archive-location" placeholder="Archivort">
+                </div>
+                <button type="submit" class="btn-danger">Abschließen</button>
+                <button type="button" class="btn-secondary" onclick="closeModal('complete-modal')">Abbrechen</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api/v1';
+        let currentCharges = [];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCharges();
+            setupEventListeners();
+            // Auto-refresh every 30 seconds
+            setInterval(loadCharges, 30000);
+        });
+
+        function setupEventListeners() {
+            // Create charge form
+            document.getElementById('create-charge-form').addEventListener('submit', handleCreateCharge);
+            
+            // Release form
+            document.getElementById('release-form').addEventListener('submit', handleReleaseCharge);
+            
+            // Lock form
+            document.getElementById('lock-form').addEventListener('submit', handleLockCharge);
+            
+            // Complete form
+            document.getElementById('complete-form').addEventListener('submit', handleCompleteCharge);
+            
+            // Modal close buttons
+            document.querySelectorAll('.close').forEach(closeBtn => {
+                closeBtn.addEventListener('click', function() {
+                    const modal = this.closest('.modal');
+                    modal.style.display = 'none';
+                });
+            });
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target.classList.contains('modal')) {
+                    event.target.style.display = 'none';
+                }
+            });
+        }
+
+        async function loadCharges() {
+            try {
+                const response = await fetch(`${API_BASE}/production-batches/`);
+                if (!response.ok) throw new Error('Failed to load charges');
+                
+                const data = await response.json();
+                currentCharges = data.items || data;
+                renderCharges(currentCharges);
+                updateStatistics(currentCharges);
+            } catch (error) {
+                showMessage('Fehler beim Laden der Chargen: ' + error.message, 'error');
+            }
+        }
+
+        function renderCharges(charges) {
+            const tbody = document.getElementById('charges-table-body');
+            
+            if (!charges || charges.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem;">Keine Chargen gefunden</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = charges.map(charge => `
+                <tr>
+                    <td><strong>${charge.charge_number}</strong></td>
+                    <td>${charge.product_name || '-'}</td>
+                    <td>${charge.quantity || '-'}</td>
+                    <td>${charge.production_line || '-'}</td>
+                    <td><span class="status-badge status-${charge.status}">${getStatusText(charge.status)}</span></td>
+                    <td>${formatDate(charge.created_at)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            ${getActionButtons(charge)}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getActionButtons(charge) {
+            const buttons = [];
+            
+            if (charge.status === 'geprüft') {
+                buttons.push(`<button class="btn-success" onclick="openReleaseModal('${charge.id}', '${charge.charge_number}')">🔓 Freigeben</button>`);
+            }
+            
+            if (charge.status === 'freigegeben' || charge.status === 'geprüft') {
+                buttons.push(`<button class="btn-warning" onclick="openLockModal('${charge.id}', '${charge.charge_number}')">🔒 Sperren</button>`);
+            }
+            
+            if (charge.status === 'freigegeben') {
+                buttons.push(`<button class="btn-danger" onclick="openCompleteModal('${charge.id}', '${charge.charge_number}')">✅ Abschließen</button>`);
+            }
+            
+            return buttons.join('');
+        }
+
+        function updateStatistics(charges) {
+            const stats = {
+                total: charges.length,
+                freigegeben: charges.filter(c => c.status === 'freigegeben').length,
+                geprüft: charges.filter(c => c.status === 'geprüft').length,
+                gesperrt: charges.filter(c => c.status === 'gesperrt').length,
+                abgeschlossen: charges.filter(c => c.status === 'abgeschlossen').length
+            };
+
+            document.getElementById('total-charges').textContent = stats.total;
+            document.getElementById('freigegeben-charges').textContent = stats.freigegeben;
+            document.getElementById('geprüft-charges').textContent = stats.geprüft;
+            document.getElementById('gesperrt-charges').textContent = stats.gesperrt;
+            document.getElementById('abgeschlossen-charges').textContent = stats.abgeschlossen;
+        }
+
+        async function handleCreateCharge(event) {
+            event.preventDefault();
+            
+            const loading = document.getElementById('create-loading');
+            loading.style.display = 'inline-block';
+            
+            const formData = new FormData(event.target);
+            const chargeData = {
+                charge_number: formData.get('charge_number'),
+                product_name: formData.get('product_name'),
+                quantity: parseInt(formData.get('quantity')),
+                production_line: formData.get('production_line'),
+                created_by: 'UI User' // You might want to make this dynamic
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/production-batches/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(chargeData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to create charge');
+                }
+
+                const newCharge = await response.json();
+                showMessage(`Charge ${newCharge.charge_number} erfolgreich erstellt!`, 'success');
+                event.target.reset();
+                loadCharges();
+            } catch (error) {
+                showMessage('Fehler beim Erstellen der Charge: ' + error.message, 'error');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        async function handleReleaseCharge(event) {
+            event.preventDefault();
+            
+            const chargeId = document.getElementById('release-charge-id').value;
+            const releasedBy = document.getElementById('released-by').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/production-batches/${chargeId}/release`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ released_by: releasedBy })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to release charge');
+                }
+
+                const updatedCharge = await response.json();
+                showMessage(`Charge ${updatedCharge.charge_number} erfolgreich freigegeben!`, 'success');
+                closeModal('release-modal');
+                loadCharges();
+            } catch (error) {
+                showMessage('Fehler beim Freigeben der Charge: ' + error.message, 'error');
+            }
+        }
+
+        async function handleLockCharge(event) {
+            event.preventDefault();
+            
+            const chargeId = document.getElementById('lock-charge-id').value;
+            const lockedBy = document.getElementById('locked-by').value;
+            const lockReason = document.getElementById('lock-reason').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/production-batches/${chargeId}/lock`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        locked_by: lockedBy,
+                        lock_reason: lockReason
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to lock charge');
+                }
+
+                const updatedCharge = await response.json();
+                showMessage(`Charge ${updatedCharge.charge_number} erfolgreich gesperrt!`, 'success');
+                closeModal('lock-modal');
+                loadCharges();
+            } catch (error) {
+                showMessage('Fehler beim Sperren der Charge: ' + error.message, 'error');
+            }
+        }
+
+        async function handleCompleteCharge(event) {
+            event.preventDefault();
+            
+            const chargeId = document.getElementById('complete-charge-id').value;
+            const completedBy = document.getElementById('completed-by').value;
+            const completionNotes = document.getElementById('completion-notes').value;
+            const archiveLocation = document.getElementById('archive-location').value;
+
+            try {
+                const completeData = {
+                    completed_by: completedBy,
+                    completion_notes: completionNotes
+                };
+
+                if (archiveLocation) {
+                    completeData.archive_location = archiveLocation;
+                }
+
+                const response = await fetch(`${API_BASE}/production-batches/${chargeId}/complete`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(completeData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to complete charge');
+                }
+
+                const updatedCharge = await response.json();
+                showMessage(`Charge ${updatedCharge.charge_number} erfolgreich abgeschlossen!`, 'success');
+                closeModal('complete-modal');
+                loadCharges();
+            } catch (error) {
+                showMessage('Fehler beim Abschließen der Charge: ' + error.message, 'error');
+            }
+        }
+
+        function openReleaseModal(chargeId, chargeNumber) {
+            document.getElementById('release-charge-id').value = chargeId;
+            document.getElementById('release-modal').style.display = 'block';
+        }
+
+        function openLockModal(chargeId, chargeNumber) {
+            document.getElementById('lock-charge-id').value = chargeId;
+            document.getElementById('lock-modal').style.display = 'block';
+        }
+
+        function openCompleteModal(chargeId, chargeNumber) {
+            document.getElementById('complete-charge-id').value = chargeId;
+            document.getElementById('complete-modal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function refreshCharges() {
+            const loading = document.getElementById('refresh-loading');
+            loading.style.display = 'inline-block';
+            loadCharges().finally(() => {
+                loading.style.display = 'none';
+            });
+        }
+
+        function showMessage(message, type) {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = type === 'success' ? 'success-message' : 'error-message';
+            messageDiv.textContent = message;
+            
+            messagesDiv.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 5000);
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'freigegeben': 'Freigegeben',
+                'geprüft': 'Geprüft',
+                'gesperrt': 'Gesperrt',
+                'abgeschlossen': 'Abgeschlossen'
+            };
+            return statusMap[status] || status;
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('de-DE') + ' ' + date.toLocaleTimeString('de-DE', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,6 +1,5 @@
 #!/bin/bash
 # Docker entrypoint script
-
 set -e
 
 # Function to wait for database

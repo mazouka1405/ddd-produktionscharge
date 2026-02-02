@@ -1,0 +1,18 @@
+    def delete(self, id: str) -> bool:
+        """Delete a production batch by ID"""
+        try:
+            model = (
+                self.session.query(ProduktionschargeModel)
+                .filter(ProduktionschargeModel.id == id)
+                .first()
+            )
+            
+            if not model:
+                return False
+                
+            self.session.delete(model)
+            self.session.commit()
+            return True
+        except Exception as e:
+            self.session.rollback()
+            raise RepositoryError(f"Failed to delete production batch: {str(e)}")
