@@ -27,6 +27,24 @@ class Produktionscharge:
         self.updated_at = datetime.now()
         self.released_at: Optional[datetime] = None
         self.released_by: Optional[str] = None
+
+        # Lock-related fields
+        self.locked_by: Optional[str] = None
+        self.lock_reason: Optional[str] = None
+        self.locked_at: Optional[datetime] = None
+
+        # Completion-related fields
+        self.completed_by: Optional[str] = None
+        self.completion_notes: Optional[str] = None
+        self.completed_at: Optional[datetime] = None
+        self.archive_location: Optional[str] = None
+        self.archive_date: Optional[datetime] = None
+
+        # Quality inspection fields
+        self.inspection_result: Optional[dict] = None
+        self.inspector: Optional[str] = None
+        self.inspection_date: Optional[datetime] = None
+
         self._domain_events: list[object] = []
 
     @classmethod
@@ -77,6 +95,108 @@ class Produktionscharge:
             released_at=self.released_at,
         )
         self._domain_events.append(event)
+
+    def lock(
+        self, locked_by: str, lock_reason: str, locked_at: Optional[datetime] = None
+    ) -> None:
+        """Lock production batch - changes status to GESPERRT"""
+        # Validate business rules
+        if not locked_by or not locked_by.strip():
+            raise ValueError("locked_by is required and cannot be empty")
+
+        if not lock_reason or not lock_reason.strip():
+            raise ValueError("lock_reason is required and cannot be empty")
+
+        if self.status == ChargeStatus.GESPERRT:
+            raise ValueError("Batch already locked")
+
+        if self.status == ChargeStatus.ABGESCHLOSSEN:
+            raise ValueError("Completed batch cannot be locked")
+
+        # Only allow lock from ERSTELLT, FREIGEGEBEN, or GEPRÜFT statuses
+        if self.status not in [
+            ChargeStatus.ERSTELLT,
+            ChargeStatus.FREIGEGEBEN,
+            ChargeStatus.GEPRÜFT,
+        ]:
+            raise ValueError(f"Batch with status {self.status.value} cannot be locked")
+
+        # Update state
+        self.status = ChargeStatus.GESPERRT
+        self.locked_by = locked_by
+        self.lock_reason = lock_reason
+        self.locked_at = locked_at or datetime.now()
+        self.updated_at = datetime.now()
+
+    def complete(
+        self,
+        completed_by: str,
+        completion_notes: str,
+        completed_at: Optional[datetime] = None,
+        archive_location: Optional[str] = None,
+        archive_date: Optional[datetime] = None,
+    ) -> None:
+        """Complete production batch - changes status to ABGESCHLOSSEN"""
+        # Validate business rules
+        if not completed_by or not completed_by.strip():
+            raise ValueError("completed_by is required and cannot be empty")
+
+        if not completion_notes or not completion_notes.strip():
+            raise ValueError("completion_notes is required and cannot be empty")
+
+        if self.status == ChargeStatus.ABGESCHLOSSEN:
+            raise ValueError("Batch already completed")
+
+        if self.status == ChargeStatus.GESPERRT:
+            raise ValueError("Locked batch cannot be completed")
+
+        # Only allow completion from FREIGEGEBEN or GEPRÜFT statuses
+        if self.status not in [ChargeStatus.FREIGEGEBEN, ChargeStatus.GEPRÜFT]:
+            raise ValueError(
+                f"Batch with status {self.status.value} cannot be completed"
+            )
+
+        # Update state
+        self.status = ChargeStatus.ABGESCHLOSSEN
+        self.completed_by = completed_by
+        self.completion_notes = completion_notes
+        self.completed_at = completed_at or datetime.now()
+        self.archive_location = archive_location
+        self.archive_date = archive_date or datetime.now() if archive_location else None
+        self.updated_at = datetime.now()
+
+    def perform_quality_inspection(
+        self,
+        inspection_result: dict,
+        inspector: str,
+        inspection_date: Optional[datetime] = None,
+    ) -> None:
+        """Perform quality inspection - changes status to GEPRÜFT"""
+        # Validate business rules
+        if not inspector or not inspector.strip():
+            raise ValueError("inspector is required and cannot be empty")
+
+        if self.status == ChargeStatus.GEPRÜFT:
+            raise ValueError("Quality inspection already performed")
+
+        if self.status == ChargeStatus.ABGESCHLOSSEN:
+            raise ValueError("Completed batch cannot be inspected")
+
+        if self.status == ChargeStatus.GESPERRT:
+            raise ValueError("Locked batch cannot be inspected")
+
+        # Only allow inspection from FREIGEGEBEN status
+        if self.status != ChargeStatus.FREIGEGEBEN:
+            raise ValueError(
+                f"Batch with status {self.status.value} cannot be inspected"
+            )
+
+        # Update state
+        self.status = ChargeStatus.GEPRÜFT
+        self.inspection_result = inspection_result
+        self.inspector = inspector
+        self.inspection_date = inspection_date or datetime.now()
+        self.updated_at = datetime.now()
 
     def get_domain_events(self) -> list[object]:
         """Get all pending domain events"""

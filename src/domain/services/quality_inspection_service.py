@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from domain.value_objects.quality_inspection_result import QualityInspectionResult
+from src.domain.value_objects.quality_inspection_result import QualityInspectionResult
 
 
 class QualityInspectionService:

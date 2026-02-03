@@ -11,7 +11,7 @@ from src.infrastructure.batch_logging import BatchOperationLogger
 class CreateProductionBatch:
     """Use case for creating new production batches"""
 
-    def __init__(self, repository: ProduktionschargeRepository, event_publisher):
+    def __init__(self, repository: ProduktionschargeRepository, event_publisher=None):
         self.repository = repository
         self.event_publisher = event_publisher
 
@@ -45,7 +45,7 @@ class CreateProductionBatch:
 
         # Publish domain events
         events = saved_batch.get_domain_events()
-        if events:
+        if events and self.event_publisher is not None:
             self.event_publisher.publish(events)
 
         return saved_batch

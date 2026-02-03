@@ -2,12 +2,12 @@ from datetime import datetime
 from typing import Dict, Any
 import logging
 
-from domain.entities.produktionscharge import Produktionscharge
-from domain.services.charge_status_transition_service import (
+from src.domain.entities.produktionscharge import Produktionscharge
+from src.domain.services.charge_status_transition_service import (
     ChargeStatusTransitionService,
 )
-from application.interfaces.repositories import ProduktionschargeRepository
-from application.interfaces.event_publisher import EventPublisher
+from src.application.interfaces.repositories import ProduktionschargeRepository
+from src.application.interfaces.event_publisher import EventPublisher
 
 # Setup audit logger
 audit_logger = logging.getLogger("batch_lock_audit")

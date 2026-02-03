@@ -32,6 +32,14 @@ class SQLAlchemyProduktionschargeRepository(ProduktionschargeRepository):
                 updated_at=batch.updated_at,
                 released_at=getattr(batch, "released_at", None),
                 released_by=getattr(batch, "released_by", None),
+                locked_at=getattr(batch, "locked_at", None),
+                locked_by=getattr(batch, "locked_by", None),
+                lock_reason=getattr(batch, "lock_reason", None),
+                completed_at=getattr(batch, "completed_at", None),
+                completed_by=getattr(batch, "completed_by", None),
+                completion_notes=getattr(batch, "completion_notes", None),
+                archive_location=getattr(batch, "archive_location", None),
+                archive_date=getattr(batch, "archive_date", None),
             )
 
             self.session.add(model)

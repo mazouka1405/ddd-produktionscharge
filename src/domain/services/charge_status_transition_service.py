@@ -1,6 +1,6 @@
 from typing import List
-from domain.entities.produktionscharge import Produktionscharge
-from domain.value_objects.charge_status import ChargeStatus
+from src.domain.entities.produktionscharge import Produktionscharge
+from src.domain.value_objects.charge_status import ChargeStatus
 
 
 class ChargeStatusTransitionService:
